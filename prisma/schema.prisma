@@ -1,0 +1,481 @@
+// ============================================================
+// English Learning Platform - Prisma Schema (Prisma 7 + Neon)
+// ============================================================
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================
+// AUTH (Auth.js v5 / NextAuth) + USERS
+// ============================================================
+
+model User {
+  id                String    @id @default(cuid())
+  name              String?
+  email             String?   @unique
+  emailVerified     DateTime?
+  image             String?
+  password          String? // chỉ với đăng ký bằng email/password (bcrypt hash)
+  role              UserRole  @default(USER)
+  level             EnglishLevel @default(A1) // trình độ tiếng Anh
+  xp               Int       @default(0)
+  onboardingCompleted Boolean @default(false)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  accounts          Account[]
+  sessions          Session[]
+  userVocabulary    UserVocabulary[]
+  reviewLogs        ReviewLog[]
+  userLessons       UserLesson[]
+  collections       VocabularyCollection[]
+  exerciseAttempts  ExerciseAttempt[]
+  dailyProgress     DailyProgress[]
+  streak            LearningStreak?
+  userAchievements  UserAchievement[]
+  settings          UserSettings?
+  createdLessons    Lesson[]      @relation("LessonAuthor")
+  resetTokens       PasswordResetToken[]
+
+  @@index([email])
+  @@index([createdAt])
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum EnglishLevel {
+  A1
+  A2
+  B1
+  B2
+  C1
+  C2
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  email     String
+  token     String   @unique
+  expires   DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [email], references: [email], onDelete: Cascade)
+
+  @@index([email])
+  @@index([expires])
+}
+
+// ============================================================
+// VOCABULARY
+// ============================================================
+
+model VocabularyCategory {
+  id          String          @id @default(cuid())
+  slug        String          @unique
+  name        String // tiếng Anh
+  nameVi      String // tiếng Việt
+  description String?
+  type        CategoryType    @default(COMMON)
+  icon        String? // tên lucide icon
+  color       String? // hex color
+  order       Int             @default(0)
+  words       VocabularyWord[]
+  lessons     Lesson[]
+  createdAt   DateTime        @default(now())
+
+  @@index([type])
+  @@index([order])
+}
+
+enum CategoryType {
+  COMMON // từ thông dụng
+  IT // chuyên ngành IT
+}
+
+model VocabularyWord {
+  id            String            @id @default(cuid())
+  slug          String            @unique
+  word          String
+  meaningVi     String
+  partOfSpeech  String // noun, verb, adjective, ...
+  phonetic      String?
+  level         EnglishLevel
+  frequencyRank Int               @default(999999) // hạng tần suất (1 = phổ biến nhất)
+  synonyms      String? // JSON array hoặc chuỗi cách nhau dấu phẩy
+  antonyms      String?
+  categoryId    String
+  category      VocabularyCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  examples      ExampleSentence[]
+  userVocabulary UserVocabulary[]
+  reviewLogs    ReviewLog[]
+  lessonWords   LessonWord[]
+  collectionWords CollectionWord[]
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([word])
+  @@index([slug])
+  @@index([level])
+  @@index([categoryId])
+  @@index([frequencyRank])
+}
+
+model ExampleSentence {
+  id          String         @id @default(cuid())
+  wordId      String
+  word        VocabularyWord @relation(fields: [wordId], references: [id], onDelete: Cascade)
+  sentence    String
+  translation String
+  order       Int            @default(0)
+
+  @@index([wordId])
+}
+
+// ============================================================
+// USER LEARNING STATE + SRS
+// ============================================================
+
+model UserVocabulary {
+  id             String       @id @default(cuid())
+  userId         String
+  wordId         String
+  status         WordStatus   @default(NEW)
+  easeFactor     Float        @default(2.5) // SM-2 ease factor
+  interval       Int          @default(0) // số ngày cho đến lần ôn tiếp
+  repetitions    Int          @default(0)
+  nextReviewAt   DateTime?
+  lastReviewedAt DateTime?
+  correctCount   Int          @default(0)
+  incorrectCount Int          @default(0)
+  isFavorite     Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  word           VocabularyWord @relation(fields: [wordId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, wordId])
+  @@index([userId, status])
+  @@index([userId, nextReviewAt])
+  @@index([wordId])
+}
+
+enum WordStatus {
+  NEW
+  LEARNING
+  REVIEW
+  MASTERED
+}
+
+model ReviewLog {
+  id             String    @id @default(cuid())
+  userId         String
+  wordId         String
+  rating         Int // 0=Again, 1=Hard, 2=Good, 3=Easy
+  previousInterval Int     @default(0)
+  newInterval    Int       @default(0)
+  wasCorrect     Boolean   @default(true)
+  responseTimeMs Int?
+  createdAt      DateTime  @default(now())
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  word           VocabularyWord @relation(fields: [wordId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([wordId])
+}
+
+// ============================================================
+// LESSONS + LEARNING PATHS
+// ============================================================
+
+model Lesson {
+  id          String      @id @default(cuid())
+  slug        String      @unique
+  title       String
+  titleVi     String?
+  description String?
+  categoryId  String?
+  category    VocabularyCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  level       EnglishLevel @default(A1)
+  difficulty  Difficulty  @default(BEGINNER)
+  isIT        Boolean     @default(false)
+  isPublic    Boolean     @default(true) // lesson hệ thống hoặc publish bởi admin
+  isSystem    Boolean     @default(false) // lesson hệ thống (không thể xóa bởi user)
+  createdBy   String?
+  author      User?       @relation("LessonAuthor", fields: [createdBy], references: [id], onDelete: Cascade)
+  order       Int         @default(0)
+  words       LessonWord[]
+  userLessons UserLesson[]
+  exercises   Exercise[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([level])
+  @@index([categoryId])
+  @@index([isPublic])
+  @@index([order])
+}
+
+enum Difficulty {
+  BEGINNER
+  ELEMENTARY
+  INTERMEDIATE
+  ADVANCED
+  EXPERT
+}
+
+model LessonWord {
+  id          String     @id @default(cuid())
+  lessonId    String
+  wordId      String?
+  word        VocabularyWord? @relation(fields: [wordId], references: [id], onDelete: Cascade)
+  order       Int        @default(0)
+  // Hỗ trợ từ tự tạo (user tự thêm từ không có trong từ điển)
+  customWord  String?
+  customMeaning String?
+  customPhonetic String?
+  lesson      Lesson     @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([lessonId, order])
+  @@index([wordId])
+}
+
+model UserLesson {
+  id            String    @id @default(cuid())
+  userId        String
+  lessonId      String
+  status        LessonStatus @default(NOT_STARTED)
+  progress      Int       @default(0) // 0-100
+  wordsCompleted Int      @default(0)
+  completedAt   DateTime?
+  lastStudiedAt DateTime?
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson        Lesson    @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@index([userId, status])
+}
+
+enum LessonStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+// ============================================================
+// COLLECTIONS
+// ============================================================
+
+model VocabularyCollection {
+  id          String           @id @default(cuid())
+  userId      String
+  name        String
+  description String?
+  isPublic    Boolean          @default(false)
+  words       CollectionWord[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model CollectionWord {
+  id           String              @id @default(cuid())
+  collectionId String
+  wordId       String
+  addedAt      DateTime            @default(now())
+  collection   VocabularyCollection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  word         VocabularyWord      @relation(fields: [wordId], references: [id], onDelete: Cascade)
+
+  @@unique([collectionId, wordId])
+  @@index([wordId])
+}
+
+// ============================================================
+// EXERCISES
+// ============================================================
+
+model Exercise {
+  id        String    @id @default(cuid())
+  lessonId  String?
+  lesson    Lesson?   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  type      ExerciseType
+  title     String
+  description String?
+  attempts  ExerciseAttempt[]
+  questions ExerciseQuestion[]
+  createdAt DateTime  @default(now())
+
+  @@index([lessonId])
+}
+
+enum ExerciseType {
+  MULTIPLE_CHOICE
+  FILL_BLANK
+  TYPING
+  MATCHING
+  ORDERING
+  LISTENING
+}
+
+model ExerciseQuestion {
+  id           String   @id @default(cuid())
+  exerciseId   String
+  wordId       String?
+  type         ExerciseType
+  question     String
+  correctAnswer String
+  options      Json? // danh sách đáp án trắc nghiệm
+  sentence     String? // cho fill-blank / ordering
+  sentenceVi   String?
+  order        Int      @default(0)
+  exercise     Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+
+  @@index([exerciseId])
+}
+
+model ExerciseAttempt {
+  id          String    @id @default(cuid())
+  userId      String
+  exerciseId  String?
+  sessionType String // "lesson", "practice", "flashcard"
+  sourceId    String? // lessonId hoặc collectionId...
+  score       Int       @default(0)
+  total       Int       @default(0)
+  answers     Json?
+  durationSec Int?
+  createdAt   DateTime  @default(now())
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercise    Exercise? @relation(fields: [exerciseId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+}
+
+// ============================================================
+// PROGRESS + GAMIFICATION
+// ============================================================
+
+model DailyProgress {
+  id                String   @id @default(cuid())
+  userId            String
+  date              DateTime
+  wordsLearned      Int      @default(0) // từ mới học trong ngày
+  reviewsCompleted  Int      @default(0)
+  exercisesCompleted Int     @default(0)
+  minutesStudied    Int      @default(0)
+  xpEarned          Int      @default(0)
+  correctCount      Int      @default(0)
+  incorrectCount    Int      @default(0)
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@index([userId, date])
+  @@index([date])
+}
+
+model LearningStreak {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  currentStreak Int      @default(0)
+  longestStreak Int      @default(0)
+  lastStudyDate DateTime?
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Achievement {
+  id            String           @id @default(cuid())
+  slug          String           @unique
+  name          String
+  nameVi        String
+  description   String
+  icon          String           @default("🏆")
+  conditionType AchievementCondition
+  conditionValue Int             @default(1)
+  order         Int              @default(0)
+  userAchievements UserAchievement[]
+  createdAt     DateTime         @default(now())
+}
+
+enum AchievementCondition {
+  STREAK_DAYS
+  WORDS_LEARNED
+  REVIEWS_COMPLETED
+  LESSONS_COMPLETED
+  XP_TOTAL
+  IT_WORDS_LEARNED
+  DAILY_GOAL_HIT
+  FAVORITES_COUNT
+}
+
+model UserAchievement {
+  id            String      @id @default(cuid())
+  userId        String
+  achievementId String
+  unlockedAt    DateTime    @default(now())
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement   Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, achievementId])
+}
+
+model UserSettings {
+  id              String       @id @default(cuid())
+  userId          String       @unique
+  dailyGoal       Int          @default(10) // số từ mới mỗi ngày
+  reminderEnabled Boolean      @default(false)
+  reminderTime    String?      @default("20:00") // định dạng HH:mm
+  theme           String       @default("system") // light | dark | system
+  learningPurpose String?      // giao tiếp, công việc, IT, phỏng vấn, tài liệu, toàn diện
+  interests       String?      // JSON array
+  studyPlan       Json?        // kế hoạch học tập cá nhân hóa
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+}
