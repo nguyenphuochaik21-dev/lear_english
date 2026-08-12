@@ -88,6 +88,7 @@ async function main() {
     () => import("../data/words-common-2").then((m) => m.WORDS_COMMON_2).catch(() => []),
     () => import("../data/words-common-3").then((m) => m.WORDS_COMMON_3).catch(() => []),
     () => import("../data/words-it").then((m) => m.WORDS_IT).catch(() => []),
+    () => import("../data/words-advanced").then((m) => m.WORDS_ADVANCED).catch(() => []),
   ];
 
   let totalWords = 0;

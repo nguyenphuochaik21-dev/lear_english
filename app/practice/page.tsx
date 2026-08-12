@@ -1,18 +1,17 @@
 import Link from "next/link";
 import { auth } from "@/auth";
-import { prisma } from "@/lib/prisma";
 import { MainNav } from "@/components/layout/main-nav";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
   Dumbbell,
   Target,
-  BookOpen,
   CheckCircle2,
   Type,
   MousePointer2,
   ListOrdered,
   Headphones,
+  Sparkles,
 } from "lucide-react";
 import type { Metadata } from "next";
 
@@ -27,6 +26,7 @@ const PRACTICE_TYPES = [
     icon: CheckCircle2,
     color: "#6366f1",
     level: "A1",
+    difficulty: 1,
   },
   {
     id: "fill",
@@ -36,6 +36,17 @@ const PRACTICE_TYPES = [
     icon: Type,
     color: "#10b981",
     level: "A2",
+    difficulty: 2,
+  },
+  {
+    id: "match",
+    name: "Ghép cặp",
+    nameVi: "Nối từ với nghĩa",
+    description: "Ghép từ tiếng Anh với nghĩa tiếng Việt",
+    icon: MousePointer2,
+    color: "#f97316",
+    level: "A2",
+    difficulty: 2,
   },
   {
     id: "typing",
@@ -45,24 +56,17 @@ const PRACTICE_TYPES = [
     icon: Type,
     color: "#f59e0b",
     level: "B1",
-  },
-  {
-    id: "match",
-    name: "Ghép cặp",
-    nameVi: "Nối từ với nghĩa",
-    description: "Kéo và thả để ghép từ với nghĩa phù hợp",
-    icon: MousePointer2,
-    color: "#f97316",
-    level: "A2",
+    difficulty: 3,
   },
   {
     id: "order",
     name: "Sắp xếp câu",
     nameVi: "Sắp xếp từ thành câu",
-    description: "Sắp xếp các từ thành câu có nghĩa",
+    description: "Kéo và thả để sắp xếp các từ thành câu có nghĩa",
     icon: ListOrdered,
     color: "#ec4899",
     level: "B1",
+    difficulty: 3,
   },
   {
     id: "listen",
@@ -72,64 +76,95 @@ const PRACTICE_TYPES = [
     icon: Headphones,
     color: "#8b5cf6",
     level: "B2",
+    difficulty: 4,
   },
 ];
 
-async function getPracticeStats(userId?: string) {
-  if (!userId) return { totalCompleted: 0, byType: {} as Record<string, number> };
-
-  // Placeholder - exercise results not implemented yet
-  return { totalCompleted: 0, byType: {} as Record<string, number> };
-}
+const LEVEL_FILTERS = [
+  { value: "all", label: "Tất cả" },
+  { value: "A1", label: "A1" },
+  { value: "A2", label: "A2" },
+  { value: "B1", label: "B1" },
+  { value: "B2", label: "B2" },
+  { value: "C1", label: "C1" },
+  { value: "C2", label: "C2" },
+];
 
 export default async function PracticePage() {
   const session = await auth();
-  const { totalCompleted, byType } = await getPracticeStats(session?.user?.id);
 
   return (
     <div className="min-h-screen bg-background pb-20 md:pb-0">
       <MainNav />
 
-      <main className="container mx-auto px-4 py-8 max-w-5xl">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold flex items-center gap-2">
-            <Dumbbell className="w-8 h-8 text-primary" />
-            Luyện tập
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            6 loại bài tập đa dạng để luyện tập từ vựng
-          </p>
+      <main className="container mx-auto px-4 py-8 max-w-6xl">
+        {/* Header */}
+        <div className="mb-8 animate-fade-in-up">
+          <div className="flex items-center gap-3 mb-2">
+            <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+              <Dumbbell className="w-6 h-6 text-primary" />
+            </div>
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight">Luyện tập</h1>
+              <p className="text-muted-foreground">
+                6 loại bài tập đa dạng • Chọn cấp độ phù hợp với bạn
+              </p>
+            </div>
+          </div>
         </div>
 
-        {session?.user && totalCompleted > 0 && (
-          <Card className="mb-8 bg-gradient-to-r from-primary/5 to-transparent">
+        {/* Quick Actions */}
+        <div className="grid sm:grid-cols-3 gap-4 mb-8">
+          <Card className="bg-gradient-to-br from-primary/10 to-primary/5 border-primary/20 hover:border-primary/40 transition-colors">
             <CardContent className="pt-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-muted-foreground">Bài tập đã hoàn thành</p>
-                  <p className="text-3xl font-bold">{totalCompleted}</p>
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center">
+                  <Sparkles className="w-5 h-5 text-primary" />
                 </div>
-                <div className="flex gap-4">
-                  {PRACTICE_TYPES.slice(0, 4).map((type) => (
-                    <div key={type.id} className="text-center">
-                      <div
-                        className="w-10 h-10 rounded-full flex items-center justify-center mx-auto mb-1"
-                        style={{ backgroundColor: `${type.color}20` }}
-                      >
-                        <type.icon className="w-5 h-5" style={{ color: type.color }} />
-                      </div>
-                      <p className="text-xs font-medium">{byType[type.id] ?? 0}</p>
-                    </div>
-                  ))}
+                <div>
+                  <p className="font-semibold text-sm">Luyện tập nhanh</p>
+                  <p className="text-xs text-muted-foreground">10 câu • 5 phút</p>
                 </div>
               </div>
             </CardContent>
           </Card>
-        )}
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {PRACTICE_TYPES.map((type) => {
-            // Map practice type IDs to routes
+          <Card className="hover:border-primary/20 transition-colors">
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center">
+                  <Target className="w-5 h-5 text-green-500" />
+                </div>
+                <div>
+                  <p className="font-semibold text-sm">Ôn tập yếu điểm</p>
+                  <p className="text-xs text-muted-foreground">Tập trung từ hay sai</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="hover:border-primary/20 transition-colors">
+            <CardContent className="pt-6">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-orange-500/10 flex items-center justify-center">
+                  <Dumbbell className="w-5 h-5 text-orange-500" />
+                </div>
+                <div>
+                  <p className="font-semibold text-sm">Luyện theo chủ đề</p>
+                  <p className="text-xs text-muted-foreground">IT, giao tiếp...</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Practice Types */}
+        <div className="mb-6">
+          <h2 className="text-lg font-semibold mb-4">Chọn loại bài tập</h2>
+        </div>
+
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {PRACTICE_TYPES.map((type, index) => {
             const routeMap: Record<string, string> = {
               quiz: "/practice/quiz",
               fill: "/practice/fill",
@@ -138,59 +173,95 @@ export default async function PracticePage() {
               order: "/practice/order",
               listen: "/practice/listen",
             };
+
             return (
               <Link key={type.id} href={routeMap[type.id] || `/practice/${type.id}`}>
-              <Card className="hover:shadow-lg hover:border-primary/30 transition-all cursor-pointer h-full group">
-                <CardHeader>
-                  <div className="flex items-start justify-between">
-                    <div
-                      className="w-12 h-12 rounded-xl flex items-center justify-center mb-3 transition-transform group-hover:scale-110"
-                      style={{ backgroundColor: `${type.color}20` }}
-                    >
-                      <type.icon
-                        className="w-6 h-6"
-                        style={{ color: type.color }}
-                      />
+                <Card
+                  className={`hover:shadow-lg hover:border-primary/30 hover:-translate-y-1 transition-all duration-200 cursor-pointer h-full group animate-fade-in-up stagger-${index + 1}`}
+                >
+                  <CardHeader className="pb-3">
+                    <div className="flex items-start justify-between">
+                      <div
+                        className="w-14 h-14 rounded-xl flex items-center justify-center mb-3 transition-transform group-hover:scale-110 shadow-sm"
+                        style={{ backgroundColor: `${type.color}15` }}
+                      >
+                        <type.icon
+                          className="w-7 h-7"
+                          style={{ color: type.color }}
+                        />
+                      </div>
+                      <Badge
+                        variant="outline"
+                        className="text-xs font-semibold"
+                        style={{
+                          borderColor: type.color,
+                          color: type.color,
+                        }}
+                      >
+                        {type.level}
+                      </Badge>
                     </div>
-                    <Badge variant="outline" className="text-xs">
-                      {type.level}
-                    </Badge>
-                  </div>
-                  <CardTitle className="text-lg">{type.name}</CardTitle>
-                  <p className="text-sm text-primary font-medium">
-                    {type.nameVi}
-                  </p>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm text-muted-foreground">
-                    {type.description}
-                  </p>
-                  {session?.user && (byType[type.id] ?? 0) > 0 && (
-                    <p className="text-xs text-muted-foreground mt-3">
-                      Đã làm: {byType[type.id]} bài
+                    <CardTitle className="text-lg group-hover:text-primary transition-colors">
+                      {type.name}
+                    </CardTitle>
+                    <p className="text-sm font-medium" style={{ color: type.color }}>
+                      {type.nameVi}
                     </p>
-                  )}
-                </CardContent>
-              </Card>
-            </Link>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      {type.description}
+                    </p>
+                    <div className="mt-4 flex items-center gap-1">
+                      {Array.from({ length: 4 }).map((_, i) => (
+                        <div
+                          key={i}
+                          className={`h-1.5 rounded-full ${
+                            i < type.difficulty ? "bg-primary" : "bg-muted"
+                          }`}
+                          style={{
+                            width: i < type.difficulty ? "20px" : "12px",
+                            opacity: i < type.difficulty ? 1 : 0.3,
+                          }}
+                        />
+                      ))}
+                      <span className="text-xs text-muted-foreground ml-2">
+                        {type.difficulty === 1 ? "Dễ" : type.difficulty === 2 ? "Trung bình" : type.difficulty === 3 ? "Khó" : "Rất khó"}
+                      </span>
+                    </div>
+                  </CardContent>
+                </Card>
+              </Link>
             );
           })}
         </div>
 
-        {/* Info Card */}
-        <Card className="mt-8">
+        {/* Tips Card */}
+        <Card className="mt-10 bg-gradient-to-r from-muted/50 to-muted/20">
           <CardContent className="pt-6">
             <div className="flex items-start gap-4">
-              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                <Target className="w-5 h-5 text-primary" />
+              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                <Target className="w-6 h-6 text-primary" />
               </div>
               <div>
-                <h3 className="font-semibold mb-1">Mẹo luyện tập hiệu quả</h3>
-                <ul className="text-sm text-muted-foreground space-y-1">
-                  <li>• Làm bài tập đều đặn mỗi ngày để củng cố trí nhớ</li>
-                  <li>• Kết hợp nhiều loại bài tập để phát triển các kỹ năng khác nhau</li>
-                  <li>• Sau khi học từ mới, hãy luyện tập ngay để ghi nhớ tốt hơn</li>
-                  <li>• Đặt mục tiêu nhỏ và có thể đạt được mỗi ngày</li>
+                <h3 className="font-semibold text-lg mb-2">Mẹo luyện tập hiệu quả</h3>
+                <ul className="grid md:grid-cols-2 gap-2 text-sm text-muted-foreground">
+                  <li className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+                    Làm bài tập đều đặn mỗi ngày để củng cố trí nhớ
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+                    Kết hợp nhiều loại bài tập để phát triển kỹ năng
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+                    Sau khi học từ mới, hãy luyện tập ngay
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+                    Bắt đầu từ cấp độ phù hợp, tăng dần độ khó
+                  </li>
                 </ul>
               </div>
             </div>

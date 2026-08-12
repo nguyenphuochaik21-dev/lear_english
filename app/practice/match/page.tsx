@@ -29,29 +29,43 @@ export default function MatchPracticePage() {
   const [isComplete, setIsComplete] = useState(false);
 
   useEffect(() => {
-    const demoPairs: MatchPair[] = [
+    async function load() {
+      try {
+        const res = await fetch("/api/practice/match?limit=8");
+        const data = await res.json();
+        if (data.pairs?.length > 0) {
+          setPairs(data.pairs);
+          setEnglishOptions(shuffleArray(data.pairs.map((p: MatchPair) => ({ id: p.id, text: p.english }))));
+          setVietnameseOptions(shuffleArray(data.pairs.map((p: MatchPair) => ({ id: p.id, text: p.vietnamese }))));
+        } else {
+          const fallback = generateFallbackPairs();
+          setPairs(fallback);
+          setEnglishOptions(shuffleArray(fallback.map((p) => ({ id: p.id, text: p.english }))));
+          setVietnameseOptions(shuffleArray(fallback.map((p) => ({ id: p.id, text: p.vietnamese }))));
+        }
+      } catch {
+        const fallback = generateFallbackPairs();
+        setPairs(fallback);
+        setEnglishOptions(shuffleArray(fallback.map((p) => ({ id: p.id, text: p.english }))));
+        setVietnameseOptions(shuffleArray(fallback.map((p) => ({ id: p.id, text: p.vietnamese }))));
+      }
+      setLoading(false);
+    }
+    load();
+  }, []);
+
+  function generateFallbackPairs(): MatchPair[] {
+    return [
       { id: "1", english: "algorithm", vietnamese: "thuật toán" },
       { id: "2", english: "database", vietnamese: "cơ sở dữ liệu" },
       { id: "3", english: "function", vietnamese: "hàm" },
       { id: "4", english: "variable", vietnamese: "biến" },
       { id: "5", english: "deploy", vietnamese: "triển khai" },
       { id: "6", english: "debug", vietnamese: "gỡ lỗi" },
+      { id: "7", english: "compile", vietnamese: "biên dịch" },
+      { id: "8", english: "server", vietnamese: "máy chủ" },
     ];
-
-    setPairs(demoPairs);
-
-    // Shuffle options
-    const shuffledEnglish = shuffleArray(
-      demoPairs.map((p) => ({ id: p.id, text: p.english }))
-    );
-    const shuffledVietnamese = shuffleArray(
-      demoPairs.map((p) => ({ id: p.id, text: p.vietnamese }))
-    );
-
-    setEnglishOptions(shuffledEnglish);
-    setVietnameseOptions(shuffledVietnamese);
-    setLoading(false);
-  }, []);
+  }
 
   function shuffleArray<T>(array: T[]): T[] {
     const newArray = [...array];

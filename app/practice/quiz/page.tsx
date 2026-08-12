@@ -35,82 +35,31 @@ export default function QuizPracticePage() {
 
   async function fetchQuestions() {
     try {
-      const res = await fetch("/api/practice/quiz");
+      const res = await fetch("/api/practice/quiz?limit=10");
       const data = await res.json();
-      if (data.questions && data.questions.length > 0) {
+      if (data.questions?.length > 0) {
         setQuestions(data.questions);
       } else {
-        // Demo data if no words in database
-        setQuestions(generateDemoQuestions());
+        setQuestions(generateFallbackQuestions());
       }
     } catch {
-      setQuestions(generateDemoQuestions());
+      setQuestions(generateFallbackQuestions());
     }
     setLoading(false);
   }
 
-  function generateDemoQuestions(): Question[] {
+  function generateFallbackQuestions(): Question[] {
     return [
-      {
-        id: "1",
-        word: "achieve",
-        meaning: "đạt được",
-        phonetic: "/əˈtʃiːv/",
-        options: [
-          { text: "đạt được", isCorrect: true },
-          { text: "thất bại", isCorrect: false },
-          { text: "bắt đầu", isCorrect: false },
-          { text: "kết thúc", isCorrect: false },
-        ],
-      },
-      {
-        id: "2",
-        word: "algorithm",
-        meaning: "thuật toán",
-        phonetic: "/ˈælɡərɪðəm/",
-        options: [
-          { text: "phần mềm", isCorrect: false },
-          { text: "thuật toán", isCorrect: true },
-          { text: "phần cứng", isCorrect: false },
-          { text: "dữ liệu", isCorrect: false },
-        ],
-      },
-      {
-        id: "3",
-        word: "deploy",
-        meaning: "triển khai",
-        phonetic: "/dɪˈplɔɪ/",
-        options: [
-          { text: "xóa", isCorrect: false },
-          { text: "sửa đổi", isCorrect: false },
-          { text: "triển khai", isCorrect: true },
-          { text: "kiểm tra", isCorrect: false },
-        ],
-      },
-      {
-        id: "4",
-        word: "function",
-        meaning: "chức năng / hàm",
-        phonetic: "/ˈfʌŋkʃən/",
-        options: [
-          { text: "biến", isCorrect: false },
-          { text: "lớp", isCorrect: false },
-          { text: "hàm", isCorrect: true },
-          { text: "đối tượng", isCorrect: false },
-        ],
-      },
-      {
-        id: "5",
-        word: "variable",
-        meaning: "biến",
-        phonetic: "/ˈveəriəbl/",
-        options: [
-          { text: "hằng số", isCorrect: false },
-          { text: "biến", isCorrect: true },
-          { text: "hàm", isCorrect: false },
-          { text: "vòng lặp", isCorrect: false },
-        ],
-      },
+      { id: "1", word: "achieve", meaning: "đạt được", phonetic: "/əˈtʃiːv/", options: [{ text: "đạt được", isCorrect: true }, { text: "thất bại", isCorrect: false }, { text: "bắt đầu", isCorrect: false }, { text: "kết thúc", isCorrect: false }] },
+      { id: "2", word: "algorithm", meaning: "thuật toán", phonetic: "/ˈælɡərɪðəm/", options: [{ text: "phần mềm", isCorrect: false }, { text: "thuật toán", isCorrect: true }, { text: "phần cứng", isCorrect: false }, { text: "dữ liệu", isCorrect: false }] },
+      { id: "3", word: "deploy", meaning: "triển khai", phonetic: "/dɪˈplɔɪ/", options: [{ text: "xóa", isCorrect: false }, { text: "sửa đổi", isCorrect: false }, { text: "triển khai", isCorrect: true }, { text: "kiểm tra", isCorrect: false }] },
+      { id: "4", word: "function", meaning: "chức năng / hàm", phonetic: "/ˈfʌŋkʃən/", options: [{ text: "biến", isCorrect: false }, { text: "lớp", isCorrect: false }, { text: "hàm", isCorrect: true }, { text: "đối tượng", isCorrect: false }] },
+      { id: "5", word: "variable", meaning: "biến", phonetic: "/ˈveəriəbl/", options: [{ text: "hằng số", isCorrect: false }, { text: "biến", isCorrect: true }, { text: "hàm", isCorrect: false }, { text: "vòng lặp", isCorrect: false }] },
+      { id: "6", word: "database", meaning: "cơ sở dữ liệu", phonetic: "/ˈdeɪtəbeɪs/", options: [{ text: "mạng", isCorrect: false }, { text: "cơ sở dữ liệu", isCorrect: true }, { text: "server", isCorrect: false }, { text: "file", isCorrect: false }] },
+      { id: "7", word: "frontend", meaning: "giao diện người dùng", phonetic: "/ˈfrʌntend/", options: [{ text: "backend", isCorrect: false }, { text: "giao diện người dùng", isCorrect: true }, { text: "database", isCorrect: false }, { text: "server", isCorrect: false }] },
+      { id: "8", word: "commit", meaning: "cam kết / lưu", phonetic: "/kəˈmɪt/", options: [{ text: "xóa", isCorrect: false }, { text: "đẩy", isCorrect: false }, { text: "cam kết / lưu", isCorrect: true }, { text: "kéo", isCorrect: false }] },
+      { id: "9", word: "debug", meaning: "gỡ lỗi", phonetic: "/diːˈbʌɡ/", options: [{ text: "biên dịch", isCorrect: false }, { text: "chạy", isCorrect: false }, { text: "gỡ lỗi", isCorrect: true }, { text: "đóng gói", isCorrect: false }] },
+      { id: "10", word: "loop", meaning: "vòng lặp", phonetic: "/luːp/", options: [{ text: "hàm", isCorrect: false }, { text: "biến", isCorrect: false }, { text: "mảng", isCorrect: false }, { text: "vòng lặp", isCorrect: true }] },
     ];
   }
 

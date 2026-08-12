@@ -30,50 +30,38 @@ export default function FillPracticePage() {
   const [loading, setLoading] = useState(true);
   const [isComplete, setIsComplete] = useState(false);
 
-  useEffect(() => {
-    setQuestions(generateDemoQuestions());
-    setLoading(false);
-  }, []);
-
-  function generateDemoQuestions(): FillQuestion[] {
+  function generateFallbackQuestions(): FillQuestion[] {
     return [
-      {
-        id: "1",
-        word: "deploy",
-        sentence: "We need to ______ the application to production.",
-        answer: "deploy",
-        phonetic: "/dɪˈplɔɪ/",
-      },
-      {
-        id: "2",
-        word: "debug",
-        sentence: "The developer spent hours trying to ______ the code.",
-        answer: "debug",
-        phonetic: "/diːˈbʌɡ/",
-      },
-      {
-        id: "3",
-        word: "compile",
-        sentence: "You must ______ the source code before running it.",
-        answer: "compile",
-        phonetic: "/kəmˈpaɪl/",
-      },
-      {
-        id: "4",
-        word: "merge",
-        sentence: "Let&apos;s ______ this branch with the main branch.",
-        answer: "merge",
-        phonetic: "/mɜːrdʒ/",
-      },
-      {
-        id: "5",
-        word: "commit",
-        sentence: "Remember to ______ your changes before pushing.",
-        answer: "commit",
-        phonetic: "/kəˈmɪt/",
-      },
+      { id: "1", word: "deploy", sentence: "We need to ______ the application to production.", answer: "deploy", phonetic: "/dɪˈplɔɪ/" },
+      { id: "2", word: "debug", sentence: "The developer spent hours trying to ______ the code.", answer: "debug", phonetic: "/diːˈbʌɡ/" },
+      { id: "3", word: "compile", sentence: "You must ______ the source code before running it.", answer: "compile", phonetic: "/kəmˈpaɪl/" },
+      { id: "4", word: "merge", sentence: "Let's ______ this branch with the main branch.", answer: "merge", phonetic: "/mɜːrdʒ/" },
+      { id: "5", word: "commit", sentence: "Remember to ______ your changes before pushing.", answer: "commit", phonetic: "/kəˈmɪt/" },
+      { id: "6", word: "function", sentence: "A ______ is a reusable block of code.", answer: "function", phonetic: "/ˈfʌŋkʃən/" },
+      { id: "7", word: "variable", sentence: "We declare a ______ to store data.", answer: "variable", phonetic: "/ˈveəriəbl/" },
+      { id: "8", word: "array", sentence: "An ______ can hold multiple values.", answer: "array", phonetic: "/əˈreɪ/" },
+      { id: "9", word: "loop", sentence: "Use a ______ to repeat code.", answer: "loop", phonetic: "/luːp/" },
+      { id: "10", word: "server", sentence: "The ______ handles client requests.", answer: "server", phonetic: "/ˈsɜːrvər/" },
     ];
   }
+
+  useEffect(() => {
+    async function load() {
+      try {
+        const res = await fetch("/api/practice/fill?limit=10");
+        const data = await res.json();
+        if (data.questions?.length > 0) {
+          setQuestions(data.questions);
+        } else {
+          setQuestions(generateFallbackQuestions());
+        }
+      } catch {
+        setQuestions(generateFallbackQuestions());
+      }
+      setLoading(false);
+    }
+    load();
+  }, []);
 
   const currentQuestion = questions[currentIndex];
   const progress = ((currentIndex + 1) / questions.length) * 100;

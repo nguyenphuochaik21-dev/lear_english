@@ -28,7 +28,35 @@ export default function OrderPracticePage() {
   const [isComplete, setIsComplete] = useState(false);
 
   useEffect(() => {
-    const demoSentences: OrderSentence[] = [
+    async function load() {
+      try {
+        const res = await fetch("/api/practice/order?limit=8");
+        const data = await res.json();
+        if (data.questions?.length > 0) {
+          const formatted = data.questions.map((q: { id: string; shuffledWords: string[]; correctOrder: string[]; translation: string; word: string }) => ({
+            id: q.id,
+            words: q.shuffledWords,
+            correctSentence: q.correctOrder.join(" "),
+            meaning: q.translation,
+          }));
+          setSentences(formatted);
+        } else {
+          const fallback = generateFallbackSentences();
+          setSentences(fallback);
+          setUserOrder(shuffleArray([...fallback[0].words]));
+        }
+      } catch {
+        const fallback = generateFallbackSentences();
+        setSentences(fallback);
+        setUserOrder(shuffleArray([...fallback[0].words]));
+      }
+      setLoading(false);
+    }
+    load();
+  }, []);
+
+  function generateFallbackSentences(): OrderSentence[] {
+    return [
       {
         id: "1",
         words: ["I", "am", "learning", "English"],
@@ -59,12 +87,26 @@ export default function OrderPracticePage() {
         correctSentence: "The function returns a value",
         meaning: "Hàm trả về một giá trị",
       },
+      {
+        id: "6",
+        words: ["The", "server", "handles", "client", "requests"],
+        correctSentence: "The server handles client requests",
+        meaning: "Máy chủ xử lý yêu cầu từ client",
+      },
+      {
+        id: "7",
+        words: ["I", "push", "my", "changes", "to", "GitHub"],
+        correctSentence: "I push my changes to GitHub",
+        meaning: "Tôi đẩy các thay đổi lên GitHub",
+      },
+      {
+        id: "8",
+        words: ["Please", "merge", "this", "pull", "request"],
+        correctSentence: "Please merge this pull request",
+        meaning: "Hãy merge pull request này",
+      },
     ];
-
-    setSentences(demoSentences);
-    setUserOrder(shuffleArray([...demoSentences[0].words]));
-    setLoading(false);
-  }, []);
+  }
 
   function shuffleArray<T>(array: T[]): T[] {
     const newArray = [...array];

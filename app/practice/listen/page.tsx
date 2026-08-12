@@ -31,14 +31,26 @@ export default function ListenPracticePage() {
   const [autoPlayDone, setAutoPlayDone] = useState(false);
 
   useEffect(() => {
-    setQuestions(generateDemoQuestions());
-    setLoading(false);
+    async function load() {
+      try {
+        const res = await fetch("/api/practice/listen?limit=10");
+        const data = await res.json();
+        if (data.questions?.length > 0) {
+          setQuestions(data.questions);
+        } else {
+          setQuestions(generateFallbackQuestions());
+        }
+      } catch {
+        setQuestions(generateFallbackQuestions());
+      }
+      setLoading(false);
+    }
+    load();
   }, []);
 
   useEffect(() => {
     setAutoPlayDone(false);
     if (!loading && questions.length > 0) {
-      // Auto play after 500ms
       const timer = setTimeout(() => {
         playWord();
         setAutoPlayDone(true);
@@ -47,7 +59,7 @@ export default function ListenPracticePage() {
     }
   }, [currentIndex, loading]);
 
-  function generateDemoQuestions(): ListenQuestion[] {
+  function generateFallbackQuestions(): ListenQuestion[] {
     return [
       {
         id: "1",

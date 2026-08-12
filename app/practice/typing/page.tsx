@@ -33,8 +33,21 @@ export default function TypingPracticePage() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    setWords(generateDemoWords());
-    setLoading(false);
+    async function load() {
+      try {
+        const res = await fetch("/api/practice/typing?limit=10");
+        const data = await res.json();
+        if (data.questions?.length > 0) {
+          setWords(data.questions);
+        } else {
+          setWords(generateFallbackWords());
+        }
+      } catch {
+        setWords(generateFallbackWords());
+      }
+      setLoading(false);
+    }
+    load();
   }, []);
 
   useEffect(() => {
@@ -43,7 +56,7 @@ export default function TypingPracticePage() {
     }
   }, [currentIndex, showResult]);
 
-  function generateDemoWords(): TypingWord[] {
+  function generateFallbackWords(): TypingWord[] {
     return [
       { id: "1", word: "algorithm", meaning: "thuật toán", phonetic: "/ˈælɡərɪðəm/" },
       { id: "2", word: "database", meaning: "cơ sở dữ liệu", phonetic: "/ˈdeɪtəbeɪs/" },
