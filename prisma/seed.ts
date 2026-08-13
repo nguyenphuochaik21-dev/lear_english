@@ -87,6 +87,8 @@ async function main() {
     () => import("../data/words-common-1").then((m) => m.WORDS_COMMON_1),
     () => import("../data/words-common-2").then((m) => m.WORDS_COMMON_2).catch(() => []),
     () => import("../data/words-common-3").then((m) => m.WORDS_COMMON_3).catch(() => []),
+    () => import("../data/words-common-4").then((m) => m.WORDS_COMMON_4).catch(() => []),
+    () => import("../data/words-common-5").then((m) => m.WORDS_COMMON_5).catch(() => []),
     () => import("../data/words-it").then((m) => m.WORDS_IT).catch(() => []),
     () => import("../data/words-advanced").then((m) => m.WORDS_ADVANCED).catch(() => []),
   ];
