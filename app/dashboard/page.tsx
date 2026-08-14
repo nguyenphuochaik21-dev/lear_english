@@ -6,7 +6,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   BookOpen,
   Brain,
@@ -19,6 +18,10 @@ import {
   Layers,
   TrendingUp,
   Star,
+  ChevronRight,
+  Sparkles,
+  Clock,
+  CheckCircle2,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -98,81 +101,119 @@ export default async function DashboardPage() {
   const currentLevel = Math.floor((user?.xp ?? 0) / 1000) + 1;
 
   return (
-    <div className="min-h-screen bg-background pb-20 md:pb-0">
+    <div className="min-h-screen bg-background">
       <MainNav />
 
-      <main className="container mx-auto px-4 py-8 max-w-6xl">
+      <main className="container mx-auto px-4 py-8 max-w-6xl pb-24 md:pb-8">
         {/* Welcome Header */}
-        <div className="mb-8">
-          <h1 className="text-2xl md:text-3xl font-bold">
+        <div className="mb-8 animate-fade-in">
+          <div className="flex items-center gap-2 mb-2">
+            <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20">
+              <Sparkles className="w-3 h-3 mr-1" />
+              Chào mừng quay trở lại
+            </Badge>
+          </div>
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight">
             Xin chào, {user?.name?.split(" ")[0] ?? "bạn"}! 👋
           </h1>
-          <p className="text-muted-foreground mt-1">
+          <p className="text-muted-foreground mt-2 text-lg">
             Hãy tiếp tục hành trình học tiếng Anh của bạn hôm nay
           </p>
         </div>
 
-        {/* Stats Grid */}
+        {/* Stats Cards */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           {/* Streak */}
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between mb-3">
-                <Flame className="w-5 h-5 text-orange-500" />
-                <Badge variant="secondary" className="text-xs">
+          <Card className="card-gradient card-interactive relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 to-transparent" />
+            <CardContent className="pt-6 relative">
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-12 h-12 rounded-2xl bg-orange-500/10 flex items-center justify-center">
+                  <Flame className="w-6 h-6 text-orange-500" />
+                </div>
+                <Badge variant="secondary" className="text-xs bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400">
                   🔥 Streak
                 </Badge>
               </div>
-              <div className="text-2xl font-bold">{streak?.currentStreak ?? 0} ngày</div>
-              <p className="text-xs text-muted-foreground mt-1">
-                Kỷ lục: {streak?.longestStreak ?? 0} ngày
-              </p>
+              <div className="text-3xl font-bold mb-1">{streak?.currentStreak ?? 0}</div>
+              <p className="text-sm text-muted-foreground">ngày liên tiếp</p>
+              <div className="mt-3 pt-3 border-t border-border/50">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <Trophy className="w-3 h-3" />
+                  Kỷ lục: {streak?.longestStreak ?? 0} ngày
+                </div>
+              </div>
             </CardContent>
           </Card>
 
           {/* XP */}
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between mb-3">
-                <Zap className="w-5 h-5 text-yellow-500" />
-                <Badge variant="secondary" className="text-xs">
+          <Card className="card-gradient card-interactive relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-yellow-500/5 to-transparent" />
+            <CardContent className="pt-6 relative">
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-12 h-12 rounded-2xl bg-yellow-500/10 flex items-center justify-center">
+                  <Zap className="w-6 h-6 text-yellow-500" />
+                </div>
+                <Badge variant="secondary" className="text-xs bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400">
                   Cấp {currentLevel}
                 </Badge>
               </div>
-              <div className="text-2xl font-bold">{user?.xp ?? 0} XP</div>
-              <Progress value={levelProgress} className="h-1.5 mt-2" />
+              <div className="text-3xl font-bold mb-1">{user?.xp ?? 0}</div>
+              <p className="text-sm text-muted-foreground">XP tổng cộng</p>
+              <div className="mt-3">
+                <div className="flex justify-between text-xs mb-1">
+                  <span className="text-muted-foreground">Cấp tiếp theo</span>
+                  <span className="font-medium">{1000 - levelXP} XP</span>
+                </div>
+                <Progress value={levelProgress} className="h-2 bg-yellow-100 dark:bg-yellow-900/30" />
+              </div>
             </CardContent>
           </Card>
 
           {/* Today's Progress */}
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between mb-3">
-                <Target className="w-5 h-5 text-primary" />
-                <Badge variant="secondary" className="text-xs">
+          <Card className="card-gradient card-interactive relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent" />
+            <CardContent className="pt-6 relative">
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center">
+                  <Target className="w-6 h-6 text-primary" />
+                </div>
+                <Badge variant="secondary" className="text-xs bg-primary/10 text-primary">
                   Hôm nay
                 </Badge>
               </div>
-              <div className="text-2xl font-bold">{todayStats.wordsLearned}/{dailyGoal} từ</div>
-              <Progress value={dailyProgress} className="h-1.5 mt-2" />
+              <div className="text-3xl font-bold mb-1">{todayStats.wordsLearned}/{dailyGoal}</div>
+              <p className="text-sm text-muted-foreground">từ đã học</p>
+              <div className="mt-3">
+                <div className="flex justify-between text-xs mb-1">
+                  <span className="text-muted-foreground">Mục tiêu</span>
+                  <span className="font-medium">{Math.round(dailyProgress)}%</span>
+                </div>
+                <Progress value={dailyProgress} className="h-2" />
+              </div>
             </CardContent>
           </Card>
 
           {/* Reviews Due */}
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center justify-between mb-3">
-                <Repeat2 className="w-5 h-5 text-blue-500" />
-                <Badge variant="secondary" className="text-xs">
+          <Card className="card-gradient card-interactive relative overflow-hidden">
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-transparent" />
+            <CardContent className="pt-6 relative">
+              <div className="flex items-center justify-between mb-4">
+                <div className="w-12 h-12 rounded-2xl bg-blue-500/10 flex items-center justify-center">
+                  <Repeat2 className="w-6 h-6 text-blue-500" />
+                </div>
+                <Badge variant="secondary" className="text-xs bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400">
                   Cần ôn
                 </Badge>
               </div>
-              <div className="text-2xl font-bold">
-                {upcomingReviews.length}
+              <div className="text-3xl font-bold mb-1">{upcomingReviews.length}</div>
+              <p className="text-sm text-muted-foreground">từ cần ôn tập</p>
+              <div className="mt-3 pt-3 border-t border-border/50">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <CheckCircle2 className="w-3 h-3 text-green-500" />
+                  {todayStats.reviewsCompleted} đã ôn hôm nay
+                </div>
               </div>
-              <p className="text-xs text-muted-foreground mt-1">
-                {todayStats.reviewsCompleted} đã ôn hôm nay
-              </p>
             </CardContent>
           </Card>
         </div>
@@ -180,25 +221,32 @@ export default async function DashboardPage() {
         {/* Main Actions */}
         <div className="grid md:grid-cols-2 gap-6 mb-8">
           {/* Learn New Words */}
-          <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-transparent">
-            <CardHeader>
-              <div className="flex items-center gap-2">
-                <BookOpen className="w-5 h-5 text-primary" />
-                <CardTitle className="text-lg">Học từ mới</CardTitle>
+          <Card className="relative overflow-hidden border-primary/20 bg-gradient-to-br from-primary/5 via-background to-transparent">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+            <CardHeader className="relative">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-14 h-14 rounded-2xl bg-gradient-primary flex items-center justify-center shadow-lg">
+                  <BookOpen className="w-7 h-7 text-white" />
+                </div>
+                <div>
+                  <CardTitle className="text-xl">Học từ mới</CardTitle>
+                  <p className="text-sm text-muted-foreground">Mỗi ngày tiến bộ hơn</p>
+                </div>
               </div>
             </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground mb-4">
-                Bắt đầu học {dailyGoal} từ mới phù hợp với trình độ {user?.level ?? "A1"} của bạn.
+            <CardContent className="relative">
+              <p className="text-muted-foreground mb-6">
+                Bắt đầu học <span className="font-semibold text-foreground">{dailyGoal} từ mới</span> phù hợp với trình độ {user?.level ?? "A1"} của bạn.
               </p>
-              <div className="flex items-center gap-3">
-                <Button asChild size="lg" className="flex-1">
+              <div className="flex gap-3">
+                <Button size="lg" className="flex-1 btn-gradient shadow-lg btn-glow font-semibold" asChild>
                   <Link href="/learn">
+                    <Sparkles className="w-4 h-4 mr-2" />
                     Bắt đầu học
                     <ArrowRight className="w-4 h-4 ml-2" />
                   </Link>
                 </Button>
-                <Button variant="outline" asChild>
+                <Button variant="outline" size="lg" asChild>
                   <Link href="/lessons">Xem bài học</Link>
                 </Button>
               </div>
@@ -206,31 +254,36 @@ export default async function DashboardPage() {
           </Card>
 
           {/* Review Due */}
-          <Card className="border-blue-500/20 bg-gradient-to-br from-blue-500/5 to-transparent">
-            <CardHeader>
-              <div className="flex items-center gap-2">
-                <Brain className="w-5 h-5 text-blue-500" />
-                <CardTitle className="text-lg">Ôn tập</CardTitle>
+          <Card className="relative overflow-hidden border-blue-500/20 bg-gradient-to-br from-blue-500/5 via-background to-transparent">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+            <CardHeader className="relative">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center shadow-lg">
+                  <Brain className="w-7 h-7 text-white" />
+                </div>
+                <div>
+                  <CardTitle className="text-xl">Ôn tập</CardTitle>
+                  <p className="text-sm text-muted-foreground">Giữ vững kiến thức</p>
+                </div>
               </div>
             </CardHeader>
-            <CardContent>
-              <p className="text-sm text-muted-foreground mb-4">
-                Bạn có <strong>{upcomingReviews.length}</strong> từ cần ôn tập. Đừng để quên nhé!
+            <CardContent className="relative">
+              <p className="text-muted-foreground mb-6">
+                Bạn có <span className="font-semibold text-foreground">{upcomingReviews.length} từ</span> cần ôn tập. Đừng để quên nhé!
               </p>
-              <div className="flex items-center gap-3">
+              <div className="flex gap-3">
                 <Button
-                  variant="default"
                   size="lg"
-                  className="flex-1 bg-blue-500 hover:bg-blue-600"
+                  className="flex-1 bg-gradient-to-br from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 shadow-lg font-semibold"
                   asChild
                   disabled={upcomingReviews.length === 0}
                 >
                   <Link href="/review">
+                    <Repeat2 className="w-4 h-4 mr-2" />
                     Ôn tập ngay
-                    <Repeat2 className="w-4 h-4 ml-2" />
                   </Link>
                 </Button>
-                <Button variant="outline" asChild>
+                <Button variant="outline" size="lg" asChild>
                   <Link href="/flashcards">Flashcards</Link>
                 </Button>
               </div>
@@ -241,11 +294,11 @@ export default async function DashboardPage() {
         {/* Bottom Grid */}
         <div className="grid lg:grid-cols-3 gap-6">
           {/* Vocabulary Stats */}
-          <Card>
+          <Card className="card-gradient">
             <CardHeader>
               <div className="flex items-center justify-between">
-                <CardTitle className="text-base">Từ vựng của tôi</CardTitle>
-                <TrendingUp className="w-4 h-4 text-muted-foreground" />
+                <CardTitle className="text-base font-semibold">Từ vựng của tôi</CardTitle>
+                <TrendingUp className="w-5 h-5 text-muted-foreground" />
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -255,58 +308,65 @@ export default async function DashboardPage() {
                 { label: "Cần ôn", value: wordStats.review, color: "bg-yellow-500", icon: Repeat2 },
                 { label: "Đã thuộc", value: wordStats.mastered, color: "bg-green-500", icon: Trophy },
               ].map((item) => (
-                <div key={item.label} className="flex items-center gap-3">
+                <div key={item.label} className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/50 transition-colors">
                   <div className={`w-3 h-3 rounded-full ${item.color}`} />
-                  <span className="text-sm flex-1">{item.label}</span>
+                  <span className="text-sm flex-1 font-medium">{item.label}</span>
                   <span className="text-sm font-bold">{item.value}</span>
                 </div>
               ))}
-              <div className="pt-2 border-t">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Tổng cộng</span>
-                  <span className="font-bold">{wordStats.total} từ</span>
+              <div className="pt-4 border-t">
+                <div className="flex items-center justify-between p-3 bg-primary/5 rounded-lg">
+                  <span className="text-muted-foreground font-medium">Tổng cộng</span>
+                  <span className="font-bold text-lg">{wordStats.total} từ</span>
                 </div>
               </div>
             </CardContent>
           </Card>
 
           {/* Upcoming Reviews */}
-          <Card>
+          <Card className="card-gradient">
             <CardHeader>
               <div className="flex items-center justify-between">
-                <CardTitle className="text-base">Cần ôn tập</CardTitle>
-                <Button variant="ghost" size="sm" asChild>
-                  <Link href="/review">Xem tất cả</Link>
+                <CardTitle className="text-base font-semibold">Cần ôn tập</CardTitle>
+                <Button variant="ghost" size="sm" className="text-primary" asChild>
+                  <Link href="/review">Xem tất cả <ChevronRight className="w-4 h-4 ml-1" /></Link>
                 </Button>
               </div>
             </CardHeader>
             <CardContent>
               {upcomingReviews.length === 0 ? (
                 <div className="text-center py-8">
-                  <Repeat2 className="w-8 h-8 mx-auto text-muted-foreground/50 mb-2" />
-                  <p className="text-sm text-muted-foreground">
+                  <div className="w-16 h-16 rounded-full bg-green-500/10 flex items-center justify-center mx-auto mb-4">
+                    <CheckCircle2 className="w-8 h-8 text-green-500" />
+                  </div>
+                  <p className="text-sm text-muted-foreground mb-2">
                     Không có từ nào cần ôn tập
                   </p>
-                  <p className="text-xs text-muted-foreground mt-1">
+                  <p className="text-xs text-muted-foreground">
                     Hãy học thêm từ mới nào!
                   </p>
                 </div>
               ) : (
                 <div className="space-y-3">
-                  {upcomingReviews.slice(0, 5).map((uv) => (
-                    <div key={uv.id} className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                        <BookOpen className="w-4 h-4 text-primary" />
+                  {upcomingReviews.slice(0, 5).map((uv, index) => (
+                    <Link
+                      key={uv.id}
+                      href={`/words/${uv.word.word.toLowerCase()}`}
+                      className="flex items-center gap-3 p-3 rounded-xl hover:bg-muted/50 transition-all group"
+                    >
+                      <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-lg font-bold text-primary">
+                        {index + 1}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium truncate">
+                        <p className="font-semibold group-hover:text-primary transition-colors">
                           {uv.word.word}
                         </p>
                         <p className="text-xs text-muted-foreground truncate">
                           {uv.word.meaningVi}
                         </p>
                       </div>
-                    </div>
+                      <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                    </Link>
                   ))}
                 </div>
               )}
@@ -314,42 +374,50 @@ export default async function DashboardPage() {
           </Card>
 
           {/* Recent Lessons */}
-          <Card>
+          <Card className="card-gradient">
             <CardHeader>
               <div className="flex items-center justify-between">
-                <CardTitle className="text-base">Bài học gần đây</CardTitle>
-                <Button variant="ghost" size="sm" asChild>
-                  <Link href="/my-lessons">Tất cả</Link>
+                <CardTitle className="text-base font-semibold">Bài học gần đây</CardTitle>
+                <Button variant="ghost" size="sm" className="text-primary" asChild>
+                  <Link href="/my-lessons">Tất cả <ChevronRight className="w-4 h-4 ml-1" /></Link>
                 </Button>
               </div>
             </CardHeader>
             <CardContent>
               {recentLessons.length === 0 ? (
                 <div className="text-center py-8">
-                  <Layers className="w-8 h-8 mx-auto text-muted-foreground/50 mb-2" />
-                  <p className="text-sm text-muted-foreground">
+                  <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mx-auto mb-4">
+                    <Layers className="w-8 h-8 text-muted-foreground" />
+                  </div>
+                  <p className="text-sm text-muted-foreground mb-2">
                     Chưa hoàn thành bài học nào
                   </p>
-                  <Button variant="link" asChild className="mt-2">
+                  <Button variant="link" asChild className="text-primary">
                     <Link href="/lessons">Khám phá bài học</Link>
                   </Button>
                 </div>
               ) : (
                 <div className="space-y-3">
                   {recentLessons.map((ul) => (
-                    <div key={ul.id} className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-green-500/10 flex items-center justify-center flex-shrink-0">
-                        <Trophy className="w-4 h-4 text-green-500" />
+                    <Link
+                      key={ul.id}
+                      href={`/lessons/${ul.lesson.title?.toLowerCase().replace(/\s+/g, "-")}`}
+                      className="flex items-center gap-3 p-3 rounded-xl hover:bg-muted/50 transition-all group"
+                    >
+                      <div className="w-10 h-10 rounded-xl bg-green-500/10 flex items-center justify-center">
+                        <Trophy className="w-5 h-5 text-green-500" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium truncate">
+                        <p className="font-semibold group-hover:text-primary transition-colors truncate">
                           {ul.lesson.titleVi ?? ul.lesson.title}
                         </p>
-                        <p className="text-xs text-muted-foreground">
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <CheckCircle2 className="w-3 h-3 text-green-500" />
                           Hoàn thành • {ul.lesson.level}
-                        </p>
+                        </div>
                       </div>
-                    </div>
+                      <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+                    </Link>
                   ))}
                 </div>
               )}
